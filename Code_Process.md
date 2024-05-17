@@ -1,6 +1,6 @@
 # Code Process
 
-- Last Modified: 2024-05-13
+- Last Modified: 2024-05-17
 - Author: Phill Weston
 
 ## Table of Contents
@@ -9,6 +9,7 @@
   - [Table of Contents](#table-of-contents)
   - [Main Classification Process](#main-classification-process)
   - [Feature Selection Subflowchart](#feature-selection-subflowchart)
+  - [Enhanced Feature Selection using Genetic Algorithm](#enhanced-feature-selection-using-genetic-algorithm)
   - [Partition Dataset Subflowchart](#partition-dataset-subflowchart)
   - [Random Forest Classification Process](#random-forest-classification-process)
   - [TCN Classification Process](#tcn-classification-process)
@@ -61,19 +62,9 @@ graph TD
     M --> N
 ```
 
-> **TODO:**
-> 
-> Note 1: We can fix the unbalance of the dataset by using downsampling method to balance the dataset. Specifically, current code use SMOTE method to balance the dataset with 5 as resampler balance ratio. We can change this value to dynamically balance the dataset based on the number of samples in each class.
->
-> In conclusion, whether GA or KNN will be better for feature selection depends on your specific use case. If you have a large number of features and you suspect that there may be complex interactions between features, GA might be a better choice. If you have a smaller number of features or computational efficiency is a concern, KNN might be a better choice. It's also worth noting that feature selection is often an iterative and experimental process, and it can be beneficial to try multiple methods and see which one works best for your specific dataset.
->
-> Note 2: We can use the Genetic Evolution algorithm for feature selection. Paper reference: **Genetic Algorithm for feature selection in enhancing the hard disk failure prediction using artificial neural network**
->
-> Note 3: 
-
 ## Feature Selection Subflowchart
 
-The main purpose of the feature selection is to select the top 'num_features' features from the given dataframe based on statistical tests., which involves the following steps:
+The main purpose of the feature selection is to select the top 'num_features' features from the given dataframe based on statistical tests, which involves the following steps:
 
 ```mermaid
 graph TD
@@ -85,9 +76,26 @@ graph TD
     E --> G[Sort dictionary by p-value]
     G --> H[Convert dictionary to DataFrame and drop NaNs]
     H --> I[Select top 'num_features' features]
-    I --> J[Update df to only include selected features]
+    I --> J[Update df to only include selected features <br>Append GA algorithm for enhanced feature selection]
     J --> K[End]
     F --> J
+```
+
+## Enhanced Feature Selection using Genetic Algorithm
+
+```mermaid
+graph TD
+    A[SMART Dataset] --> B[Binary Encoding Chromosomes]
+    B --> C[Initialize GA Parameters]
+    C --> D[Population Current Generation]
+    D --> E[Chromosomes Evaluation]
+    E --> F[Fitness Function]
+    F --> E
+    E --> G{Exit Criteria}
+    G -->|NO| H[Reproduction Next Generation]
+    H --> D
+    G -->|YES| I[Features Significance Function]
+    I --> J[Optimal Features]
 ```
 
 ## Partition Dataset Subflowchart
