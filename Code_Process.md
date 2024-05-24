@@ -8,17 +8,18 @@
 - [Code Process](#code-process)
   - [Table of Contents](#table-of-contents)
   - [Main Classification Process](#main-classification-process)
+  - [Perform Classification Subflowchart](#perform-classification-subflowchart)
   - [Feature Selection Subflowchart](#feature-selection-subflowchart)
   - [Enhanced Feature Selection using Genetic Algorithm](#enhanced-feature-selection-using-genetic-algorithm)
   - [Partition Dataset Subflowchart](#partition-dataset-subflowchart)
   - [Random Forest Classification Process](#random-forest-classification-process)
   - [TCN Classification Process](#tcn-classification-process)
     - [TCN Network Initialization Subflowchart](#tcn-network-initialization-subflowchart)
-    - [Iterative Training Process](#iterative-training-process)
+    - [TCN Iterative Training and Testing Process](#tcn-iterative-training-and-testing-process)
     - [TCN Training Subflowchart](#tcn-training-subflowchart)
     - [TCN Testing Subflowchart](#tcn-testing-subflowchart)
   - [LSTM Classification Process](#lstm-classification-process)
-    - [Iterative Training Process](#iterative-training-process-1)
+    - [LSTM Iterative Training and Testing Process](#lstm-iterative-training-and-testing-process)
     - [LSTM Training Subflowchart](#lstm-training-subflowchart)
     - [LSTM Testing Subflowchart](#lstm-testing-subflowchart)
 
@@ -35,13 +36,13 @@ graph TD
     E[Define RUL Piecewise]
     F[Subflowchart: <br>Feature Selection]
     G[Subflowchart: <br>Partition Dataset]
-    H{Classifier Type}
+    H{Classifier Selection}
     I[RandomForest]
     J[Subflowchart: <br>TCN]
     K[Subflowchart: <br>LSTM]
     L[Feature Extraction]
     M[Reshape Data]
-    N{Perform Classification}
+    N{Subflowchart: <br>Perform Classification}
     O[End]
     A --> B
     B -- Fail --> C
@@ -62,6 +63,35 @@ graph TD
     M --> N
 ```
 
+## Perform Classification Subflowchart
+
+```mermaid
+graph TD
+    A(Start) --> B{Input Data}
+    B --> |X_train, Y_train, X_test, Y_test| C{Set Classifier}
+    C --> |RandomForest| D[RandomForest Classifier]
+    C --> |TCN| E[TCN Classifier]
+    C --> |LSTM| F[LSTM Classifier]
+    
+    D --> G[Shuffle Data]
+    G --> H[Create RandomForest Model]
+    H --> I[Fit Model on Training Data]
+    I --> J[Predict on Test Data]
+    J --> K[Report Metrics for RandomForest]
+
+    E --> L[Setup TCN with Parameters]
+    L --> M[Subflowchart: <br>Train and Validate TCN]
+
+    F --> O[Prepare Data for LSTM]
+    O --> P[Create Data Loaders]
+    P --> Q[Setup LSTM with Parameters]
+    Q --> R[Subflowchart: <br>Train and Validate LSTM]
+
+    K --> T(End)
+    M --> T
+    R --> T
+```
+
 ## Feature Selection Subflowchart
 
 The main purpose of the feature selection is to select the top 'num_features' features from the given dataframe based on statistical tests, which involves the following steps:
@@ -76,8 +106,9 @@ graph TD
     E --> G[Sort dictionary by p-value]
     G --> H[Convert dictionary to DataFrame and drop NaNs]
     H --> I[Select top 'num_features' features]
-    I --> J[Update df to only include selected features <br>Append GA algorithm for enhanced feature selection]
-    J --> K[End]
+    I --> J[Update df to only include selected features]
+    J --> K[Append GA algorithm for enhanced feature selection]
+    K --> L[End]
     F --> J
 ```
 
@@ -94,7 +125,7 @@ graph TD
     E --> G{Exit Criteria}
     G -->|NO| H[Reproduction Next Generation]
     H --> D
-    G -->|YES| I[Features Significance Function]
+    G -->|YES| I[Features Significance Function <br> Using t-test for determination]
     I --> J[Optimal Features]
 ```
 
@@ -199,7 +230,7 @@ graph TD
     GFC[("GwayFC: 2 outputs")]
 ```
 
-### Iterative Training Process
+### TCN Iterative Training and Testing Process
 
 The main purpose of the iterative training process is to train and validate a neural network model, which involves the following steps:
 
@@ -208,26 +239,28 @@ graph TD
     A[Start]
     B[Initialize F1_list and counter i]
     C{Each epoch in 1 to epochs}
-    D[Subflowchart: <br>Model Training]
-    E[Store F1 score in F1_list]
-    F[Increment counter i]
-    G{Check if i equals 5}
-    H[Reset counter i to 0, check F1_list]
-    I{Check if epoch is a multiple of 20}
-    J[Reduce learning rate by a factor of 10]
-    K[End]
+    D[Subflowchart: <br>Call train_TCN with current epoch]
+    E[Subflowchart: <br>Call test_LSTM for validation]
+    F[Store F1 score in F1_list]
+    G[Increment counter i]
+    H{Check if i equals 5}
+    I[Reset counter i to 0, check F1_list]
+    J{Check if epoch is a multiple of 20}
+    K[Reduce learning rate by a factor of 10]
+    L[End]
     A --> B
     B --> C
     C --> D
     D --> E
     E --> F
     F --> G
-    G -- Yes --> H
-    H -- F1_list constant --> K
-    H -- F1_list varies --> I
-    I -- Yes --> J
-    J --> C
-    I -- No --> C
+    G --> H
+    H -- Yes --> I
+    I -- F1_list constant --> L
+    I -- F1_list varies --> J
+    J -- Yes --> K
+    K --> C
+    J -- No --> C
 ```
 
 ### TCN Training Subflowchart
@@ -253,13 +286,12 @@ graph TD
     N[Print training progress, Reset train_loss]
     O[End of batch loop]
     P[Print epoch status, Calculate F1]
-    Q[Flowchart: Model Testing]
-    R[End of Training]
+    Q[End of Training]
     Z --> A --> B --> C
     C --> D --> E --> F --> G --> H --> I --> J --> K --> L --> M
     M -- Yes --> N --> C
     M -- No --> C
-    C -- End of loop --> O --> P --> Q --> R
+    C -- End of loop --> O --> P --> Q
 ```
 
 ### TCN Testing Subflowchart
@@ -309,7 +341,7 @@ graph TD
 
 ## LSTM Classification Process
 
-### Iterative Training Process
+### LSTM Iterative Training and Testing Process
 
 The main purpose of the iterative training process is to train and validate the LSTM network model, which involves the following steps:
 

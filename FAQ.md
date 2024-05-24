@@ -18,6 +18,8 @@ Question 3: How can we solve the unbalanced dataset problem in the hard drive fa
 
 > Answer 3: There are several techniques that can be used to address the issue of unbalanced datasets in the hard drive failure prediction project. One common approach is to use oversampling or undersampling techniques to balance the classes in the dataset. Oversampling involves creating additional copies of the minority class samples, while undersampling involves removing samples from the majority class. Another approach is to use synthetic data generation techniques, such as SMOTE (Synthetic Minority Over-sampling Technique), to create new samples for the minority class. Additionally, ensemble methods like Random Forest or Gradient Boosting can be used to handle imbalanced datasets effectively.
 >
+> Refer to here: [smote-oversampling-for-imbalanced-classification](https://machinelearningmastery.com/smote-oversampling-for-imbalanced-classification/)
+>
 > We use SMOTE in our project to generate synthetic samples for the minority class, with the `resampler_balancing` parameter set to `5` and the `random_state` to `42`, which means that the minority class will be oversampled by a factor of 5 and the random seed will be set to 42 for reproducibility (decide the randomness of the data).
 
 Question 4: When choosing Genetic Algorithms, which library is recommended to use in Python?
@@ -27,3 +29,15 @@ Question 4: When choosing Genetic Algorithms, which library is recommended to us
 Question 5: Why do we use t-test instead of f_regression for feature selection?
 
 > Answer 5: The t-test and f_regression are both statistical tests that can be used for feature selection. The t-test is used when you have two groups of samples and you want to determine if there is a significant difference between the means of the two groups. The f_regression test, on the other hand, is used when you have multiple groups of samples and you want to determine if there is a linear relationship between the features and the target variable. In the hard drive failure prediction project, we use the t-test because we are comparing the means of two groups (failed and non-failed hard drives) for each feature to determine if there is a significant difference between the two groups.
+
+Question 6: Use significance score or t-test for feature selection which one is better?
+
+> Answer 6: The choice between using a significance score or a t-test for feature selection will depend on the specific characteristics of your dataset and the goals of your project. A significance score can provide a measure of the overall importance of each feature in predicting the target variable, while a t-test can provide information on the statistical significance of the difference between two groups of samples for each feature. In general, a t-test can be more informative when you are interested in comparing the means of two groups, such as in the hard drive failure prediction project, where we are comparing the means of failed and non-failed hard drives for each feature.
+
+Question 7: When incorporating Genetic Algorithm into the feature selection process, how to determine the sequence of the GA and t-test?
+
+> Answer 7: The sequence of the Genetic Algorithm (GA) and t-test in the feature selection process can vary depending on your specific requirements and the characteristics of your dataset. One common approach is to use the GA to search for an optimal subset of features and then use the t-test to evaluate the statistical significance of the selected features. This approach allows the GA to explore a wide range of feature combinations and identify promising subsets, while the t-test can provide additional validation and help identify the most relevant features for predicting the target variable. However, the exact sequence will depend on the complexity of your dataset and the goals of your project.
+
+Question 8: Why do we need to add rolling window for dataset splitting? How to determine the window size?
+
+> Answer 8: Adding a rolling window for dataset splitting can be beneficial in time series data like the hard drive failure prediction project, where the order of the samples is important. By using a rolling window, you can create multiple training and testing sets that capture the temporal dependencies in the data. The window size determines the number of samples included in each training and testing set, and it can be chosen based on the characteristics of your dataset and the length of the time series. A larger window size can capture longer-term patterns in the data but may lead to fewer training samples, while a smaller window size can capture shorter-term patterns but may introduce more noise. Experimenting with different window sizes can help you find the optimal balance between capturing temporal dependencies and having enough training data for model training.
