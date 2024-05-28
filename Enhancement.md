@@ -15,4 +15,4 @@ We can use the Genetic Evolution algorithm for enhanced feature selection after 
 
 ## Enhancement for Dataset Partitioning
 
-We can fix the unbalance of the dataset by using downsampling method to balance the dataset. Specifically, current code use SMOTE method to balance the dataset with 5 as resampler balance ratio. We can change this value to dynamically balance the dataset based on the number of samples in each class.
+We can fix the unbalance of the dataset by using downsampling method to balance the dataset. Specifically, current code use SMOTE method to balance the dataset with 5 as resampler balance ratio. We can change this value to dynamically balance the dataset based on the number of samples in each class, we can also introduce time-based SMOTE to consider the time series nature of the data.
