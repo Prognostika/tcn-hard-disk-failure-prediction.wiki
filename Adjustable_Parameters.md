@@ -54,3 +54,9 @@ This document provides an overview of the adjustable parameters used in the hard
 - `overlap`: The overlap parameter tor selecting the overlap option.
   - Default: `1`
   - Example: `0` or `1` or `2`
+- `split_technique`: The technique to split the dataset.
+  - Default: `random`
+  - Example: `random` or `hdd` or `date`
+- `interpolate_technique`: The technique to interpolate the missing values.
+  - Default: `None`
+  - Example: `None` or `linear` or `time`, etc.
