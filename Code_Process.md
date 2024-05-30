@@ -1,6 +1,6 @@
 # Code Process
 
-- Last Modified: 2024-05-17
+- Last Modified: 2024-05-31
 - Author: Phill Weston
 
 ## Table of Contents
@@ -19,6 +19,7 @@
     - [TCN Training Subflowchart](#tcn-training-subflowchart)
     - [TCN Testing Subflowchart](#tcn-testing-subflowchart)
   - [LSTM Classification Process](#lstm-classification-process)
+    - [LSTM Network Initialization Subflowchart](#lstm-network-initialization-subflowchart)
     - [LSTM Iterative Training and Testing Process](#lstm-iterative-training-and-testing-process)
     - [LSTM Training Subflowchart](#lstm-training-subflowchart)
     - [LSTM Testing Subflowchart](#lstm-testing-subflowchart)
@@ -35,32 +36,36 @@ graph TD
     D[Filter Out Bad HDs]
     E[Define RUL Piecewise]
     F[Subflowchart: <br>Feature Selection]
-    G[Subflowchart: <br>Partition Dataset]
-    H{Classifier Selection}
-    I[RandomForest]
-    J[Subflowchart: <br>TCN]
-    K[Subflowchart: <br>LSTM]
-    L[Feature Extraction]
-    M[Reshape Data]
-    N{Subflowchart: <br>Perform Classification}
-    O[End]
+    G[Save to pickle file]
+    H[Interpolate Dataset]
+    I[Subflowchart: <br>Partition Dataset]
+    J{Classifier Selection}
+    K[RandomForest]
+    L[Subflowchart: <br>TCN]
+    M[Subflowchart: <br>LSTM]
+    N[Feature Extraction]
+    O[Reshape Data]
+    P{Subflowchart: <br>Perform Classification}
+    Q[End]
     A --> B
     B -- Fail --> C
     C --> D
     D --> E
     E --> F
     F --> G
-    B -- Success --> G
     G --> H
+    B -- Success --> H
     H --> I
-    H --> J
-    H --> K
-    I --> N
-    J --> N
-    K --> N
-    N --> O
-    L -- If perform_features_extraction is True --> M
-    M --> N
+    I --> J
+    J --> K
+    J --> L
+    J --> M
+    K --> P
+    L --> P
+    M --> P
+    P --> Q
+    N -- If perform_features_extraction is True --> O
+    O --> P
 ```
 
 ## Perform Classification Subflowchart
@@ -70,8 +75,8 @@ graph TD
     A(Start) --> B{Input Data}
     B --> |X_train, Y_train, X_test, Y_test| C{Set Classifier}
     C --> |RandomForest| D[RandomForest Classifier]
-    C --> |TCN| E[TCN Classifier]
-    C --> |LSTM| F[LSTM Classifier]
+    C --> |TCN| E[Subflowchart: <br>Initialize TCN Network]
+    C --> |LSTM| F[Subflowchart: <br>Initialize LSTM Network]
     
     D --> G[Shuffle Data]
     G --> H[Create RandomForest Model]
@@ -82,14 +87,12 @@ graph TD
     E --> L[Setup TCN with Parameters]
     L --> M[Subflowchart: <br>Train and Validate TCN]
 
-    F --> O[Prepare Data for LSTM]
-    O --> P[Create Data Loaders]
-    P --> Q[Setup LSTM with Parameters]
-    Q --> R[Subflowchart: <br>Train and Validate LSTM]
+    F --> O[Setup LSTM with Parameters]
+    O --> P[Subflowchart: <br>Train and Validate LSTM]
 
     K --> T(End)
     M --> T
-    R --> T
+    P --> T
 ```
 
 ## Feature Selection Subflowchart
@@ -239,15 +242,16 @@ graph TD
     A[Start]
     B[Initialize F1_list and counter i]
     C{Each epoch in 1 to epochs}
-    D[Subflowchart: <br>Call train_TCN with current epoch]
-    E[Subflowchart: <br>Call test_LSTM for validation]
+    D[Subflowchart: <br>Call train with current epoch]
+    E[Subflowchart: <br>Call test for validation]
     F[Store F1 score in F1_list]
     G[Increment counter i]
     H{Check if i equals 5}
     I[Reset counter i to 0, check F1_list]
     J{Check if epoch is a multiple of 20}
     K[Reduce learning rate by a factor of 10]
-    L[End]
+    L[Save trained model to file]
+    M[End]
     A --> B
     B --> C
     C --> D
@@ -261,6 +265,7 @@ graph TD
     J -- Yes --> K
     K --> C
     J -- No --> C
+    L --> M
 ```
 
 ### TCN Training Subflowchart
@@ -341,6 +346,44 @@ graph TD
 
 ## LSTM Classification Process
 
+### LSTM Network Initialization Subflowchart
+
+The main purpose of the LSTM network initialization process is to initialize the neural network model and optimizer, which involves the following steps:
+
+```mermaid
+graph TD
+    A["Input Layer<br>(input_size, sequence_length)"] --> LSTM["LSTM Layer<br>(lstm_size units)"]
+    LSTM --> DO1["Dropout Layer 1<br>(dropout_prob)"]
+    DO1 --> FC1["Fully Connected Layer 1<br>(fc1_size units)"]
+    FC1 --> DO2["Dropout Layer 2<br>(dropout_prob)"]
+    DO2 --> FC2["Fully Connected Layer 2<br>(n_classes units)"]
+
+    subgraph LSTM["LSTM Layer"]
+        lstm[("LSTM: lstm_size units")]
+        lstm --> lstm_out[("Output")]
+    end
+
+    subgraph DO1["Dropout Layer 1"]
+        do1[("Dropout: dropout_prob")]
+        do1 --> do1_out[("Output")]
+    end
+
+    subgraph FC1["Fully Connected Layer 1"]
+        fc1[("Linear: fc1_size units")]
+        fc1 --> fc1_out[("ReLU Activation")]
+    end
+
+    subgraph DO2["Dropout Layer 2"]
+        do2[("Dropout: dropout_prob")]
+        do2 --> do2_out[("Output")]
+    end
+
+    subgraph FC2["Fully Connected Layer 2"]
+        fc2[("Linear: n_classes units")]
+        fc2 --> fc2_out[("Output")]
+    end
+```
+
 ### LSTM Iterative Training and Testing Process
 
 The main purpose of the iterative training process is to train and validate the LSTM network model, which involves the following steps:
@@ -356,9 +399,9 @@ graph TD
     G[Set up training environment]
     H[Initialize F1_list and counter]
     I{For each epoch in 1 to epochs}
-    J[Subflowchart: <br>Call train_LSTM with current epoch]
+    J[Subflowchart: <br>Call train with current epoch]
     K[Update F1 score and training metrics]
-    L[Subflowchart: <br>Call test_LSTM for validation]
+    L[Subflowchart: <br>Call test for validation]
     M[Store F1 score in F1_list]
     N[Increment counter i]
     O{Check if i equals 5}
@@ -367,7 +410,8 @@ graph TD
     R[Reset counter i]
     S[Continue training]
     T[End training]
-    U[End]
+    U[Save trained model to file]
+    V[End]
     A --> B
     A --> C
     B --> D
@@ -390,6 +434,7 @@ graph TD
     Q -- Adjusted --> R
     R --> I
     T --> U
+    U --> V
     I -- Last Epoch --> T
 ```
 
@@ -400,28 +445,29 @@ The main purpose of the LSTM training process is to train the model using the gi
 ```mermaid
 graph TD
     A[Start]
-    B[Initialize train_loss, set model to train mode, correct, weights, <br>class_weights, predictions, ytrain, and criterion]
-    C{Start loop over train_loader}
-    D[Prepare sequences and labels]
-    E[Set batchsize]
-    F[Move sequences and labels to GPU]
-    G[Set gradients of all model parameters to zero]
-    H[Pass sequences through model to get output]
-    I[Calculate loss]
-    J[Backward pass: compute gradient of the loss <br>with respect to model parameters]
-    K[Perform a single optimization step]
-    L[Find predicted class]
-    M[Store predictions and labels]
-    N[Update correct count]
-    O[Update train_loss]
-    P{Check if i is a multiple of 10}
-    Q[Print training progress]
-    R[Reset train_loss]
-    S[End of loop]
-    T[Print 'T']
-    U[Trim ytrain and predictions to match actual size]
-    V[Calculate F1 score and other metrics]
-    W[End]
+    B[Load data from Xtrain and ytrain]
+    C[Initialize train_loss, set model to train mode, correct, weights, <br>class_weights, predictions, ytrain, and criterion]
+    D{Start loop over train_loader}
+    E[Prepare sequences and labels]
+    F[Set batchsize]
+    G[Move sequences and labels to GPU]
+    H[Set gradients of all model parameters to zero]
+    I[Pass sequences through model to get output]
+    J[Calculate loss]
+    K[Backward pass: compute gradient of the loss <br>with respect to model parameters]
+    L[Perform a single optimization step]
+    M[Find predicted class]
+    N[Store predictions and labels]
+    O[Update correct count]
+    P[Update train_loss]
+    Q{Check if i is a multiple of 10}
+    R[Print training progress]
+    S[Reset train_loss]
+    T[End of loop]
+    U[Print 'T']
+    V[Trim ytrain and predictions to match actual size]
+    W[Calculate F1 score and other metrics]
+    X[End]
     A --> B
     B --> C
     C --> D
@@ -437,15 +483,16 @@ graph TD
     M --> N
     N --> O
     O --> P
-    P -- Yes --> Q
-    Q --> R
-    R --> C
-    P -- No --> C
-    C -- End of loop --> S
-    S --> T
+    P --> Q
+    Q -- Yes --> R
+    R --> S
+    S --> D
+    Q -- No --> D
+    D -- End of loop --> T
     T --> U
     U --> V
     V --> W
+    W --> X
 ```
 
 ### LSTM Testing Subflowchart
@@ -455,23 +502,24 @@ The main purpose of the LSTM testing process is to evaluate the model on the tes
 ```mermaid
 graph TD
     A[Start]
-    B[Set model to evaluation mode]
-    C[Initialize test_loss, correct, and criterion]
-    D{Start loop over test_loader}
-    E[Prepare sequences and labels]
-    F[Move sequences and labels to GPU]
-    G[Pass sequences through model to get output]
-    H[Find predicted class]
-    I[Calculate loss]
-    J[Update test_loss]
-    K[Update correct count]
-    L[Store predictions and labels]
-    M[End of loop]
-    N[Calculate average test_loss]
-    O[Print 'T']
-    P[Print test set average loss and accuracy]
-    Q[Report metrics]
-    R[End]
+    B[Load data from Xtest and ytest]
+    C[Set model to evaluation mode]
+    D[Initialize test_loss, correct, and criterion]
+    E{Start loop over test_loader}
+    F[Prepare sequences and labels]
+    G[Move sequences and labels to GPU]
+    H[Pass sequences through model to get output]
+    I[Find predicted class]
+    J[Calculate loss]
+    K[Update test_loss]
+    L[Update correct count]
+    M[Store predictions and labels]
+    N[End of loop]
+    O[Calculate average test_loss]
+    P[Print 'T']
+    Q[Print test set average loss and accuracy]
+    R[Report metrics]
+    S[End]
     A --> B
     B --> C
     C --> D
@@ -483,11 +531,11 @@ graph TD
     I --> J
     J --> K
     K --> L
-    L --> D
-    D -- End of loop --> M
-    M --> N
+    L --> E
+    E -- End of loop --> N
     N --> O
     O --> P
     P --> Q
     Q --> R
+    R --> S
 ```
