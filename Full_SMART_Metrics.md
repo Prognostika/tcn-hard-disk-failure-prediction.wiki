@@ -79,3 +79,41 @@
 | 241    | Total LBAs Written                     | Total number of 512-byte sectors written during the entire lifetime of the device.                                         |
 | 242    | Total LBAs Read                        | Total number of 512-byte sectors read during the entire lifetime of the device.                                            |
 | 250    | Read Error Retry Rate                  | No reliable information available.                                                                                          |
+
+## Description of Selected Metrics
+
+1. **1 - Raw Read Error Rate**
+   - This metric quantifies the rate at which the hard drive encounters errors when reading data from the disk surface. It’s an indicator of the physical condition of the disk, where a higher value may suggest a deterioration in disk quality, potentially leading to data loss.
+
+2. **5 - Reallocated Sectors Count**
+   - This count reflects the number of sectors on the disk that have been identified as defective and subsequently replaced with spare sectors from the reserve pool. Frequent reallocations can be a precursor to drive failure, as they indicate significant wear or damage to the disk surface.
+
+3. **7 - Seek Error Rate**
+   - This rate measures the frequency of errors encountered by the drive's head when trying to reach a specific area of the disk. These errors are often due to mechanical failures within the drive’s moving components or external shocks and vibrations affecting the drive's precise operations.
+
+4. **9 - Power-On Hours**
+   - This value records the cumulative number of hours the hard drive has been active. It is used to estimate the age of the drive and assess its wear level, helping predict end-of-life by comparing against typical lifespan estimates for the drive model.
+
+5. **12 - Power Cycle Count**
+   - This count logs the number of times the hard drive has been powered up and down. Frequent power cycles can stress the mechanical components of the drive, especially the spindle motor and bearings, reducing the overall lifespan of the device.
+
+6. **183 - SATA Downshift Error Count**
+   - This metric tracks the number of times the SATA interface has downshifted from a higher to a lower speed due to errors in data transmission. Persistent errors in downshifting can indicate issues with either the drive’s controller or the SATA cable quality.
+
+7. **184 - End-to-End Error**
+   - This error count monitors the data integrity as data is transferred internally between the drive's buffer and its host. Errors here can imply issues with the drive's internal processing or hardware malfunctions that could compromise data integrity.
+
+8. **187 - Reported Uncorrectable Errors**
+   - This feature logs the number of errors that could not be fixed using the hardware's error-correcting code. It’s a critical measure of a drive’s ability to maintain data integrity, with high values suggesting a risk of data loss.
+
+9. **193 - Load Cycle Count**
+   - This count tracks how often the drive's heads are loaded into the read/write position. Excessive loading and unloading can accelerate wear on the head and the drive medium, potentially leading to drive failure.
+
+10. **197 - Current Pending Sectors Count**
+    - This value reports the number of unstable sectors that have yet to be reallocated. Sectors awaiting reallocation can cause data read/write errors and may eventually be marked as bad, affecting data retrieval and overall system performance.
+
+11. **198 - Offline Uncorrectable Sectors Count**
+    - This count reflects the number of sectors that failed during offline operations (such as during more intensive scans) and could not be corrected. It indicates problems with the disk surface or with the read/write heads.
+
+12. **199 - UltraDMA CRC Error Rate**
+    - This measures the frequency of cyclic redundancy check (CRC) errors during Ultra DMA mode. These errors are usually due to problems with the drive interface or data cable issues and can significantly affect data transfer reliability and speed.
