@@ -47,6 +47,14 @@ Question 8: Why do we need to add rolling window for dataset splitting? How to d
 
 > Answer 8: Adding a rolling window for dataset splitting can be beneficial in time series data like the hard drive failure prediction project, where the order of the samples is important. By using a rolling window, you can create multiple training and testing sets that capture the temporal dependencies in the data. The window size determines the number of samples included in each training and testing set, and it can be chosen based on the characteristics of your dataset and the length of the time series. A larger window size can capture longer-term patterns in the data but may lead to fewer training samples, while a smaller window size can capture shorter-term patterns but may introduce more noise. Experimenting with different window sizes can help you find the optimal balance between capturing temporal dependencies and having enough training data for model training.
 
+Question 9: Why do we set the window dimension as 32 not smaller?
+
+> Answer 9: The window dimension in the hard drive failure prediction project is set to 32 to capture the temporal dependencies in the data and provide enough context for the model to learn meaningful patterns. A smaller window size may not capture the long-term dependencies in the time series data, leading to suboptimal performance. By setting the window dimension to 32, we ensure that the model has enough historical data to learn from and make accurate predictions. The window size can be adjusted based on the specific characteristics of your dataset and the goals of your project, but it's important to strike a balance between capturing temporal dependencies and having enough training data for model training.
+
+Question 10: For transfer learning, why do we need to freeze the pre-trained model's layers?
+
+> Answer 10: Freezing the pre-trained model's layers in transfer learning is a common practice to prevent the weights of the pre-trained model from being updated during the fine-tuning process. By freezing the layers, you retain the knowledge learned by the pre-trained model on a different dataset and only update the weights of the new layers added for the specific task. This approach allows you to leverage the pre-trained model's feature extraction capabilities and adapt it to a new dataset without overfitting or losing the valuable information learned by the pre-trained model. Freezing the pre-trained model's layers can also help speed up the training process and reduce the risk of overfitting on the new dataset.
+
 ## FAQ for Network Designing
 
 Question 1: How to determine the number of hidden layers and neurons in a neural network for the hard drive failure prediction project?

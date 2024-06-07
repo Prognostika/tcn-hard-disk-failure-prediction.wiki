@@ -23,6 +23,12 @@
     - [LSTM Iterative Training and Testing Process](#lstm-iterative-training-and-testing-process)
     - [LSTM Training Subflowchart](#lstm-training-subflowchart)
     - [LSTM Testing Subflowchart](#lstm-testing-subflowchart)
+  - [MLP Classification Process](#mlp-classification-process)
+    - [MLP Network Initialization Subflowchart](#mlp-network-initialization-subflowchart)
+  - [NNet Classification Process](#nnet-classification-process)
+    - [NNet Network Initialization Subflowchart](#nnet-network-initialization-subflowchart)
+  - [DenseNet Classification Process](#densenet-classification-process)
+    - [DenseNet Network Initialization Subflowchart](#densenet-network-initialization-subflowchart)
 
 ## Main Classification Process
 
@@ -538,4 +544,106 @@ graph TD
     P --> Q
     Q --> R
     R --> S
+```
+
+## MLP Classification Process
+
+### MLP Network Initialization Subflowchart
+
+```mermaid
+graph TD
+    A["Input Layer<br>(input_dim)"] --> FC1["Fully Connected Layer 1<br>(hidden_dim units)"]
+    FC1 --> R1["ReLU Activation 1"]
+    R1 --> FC2["Fully Connected Layer 2<br>(hidden_dim units)"]
+    FC2 --> R2["ReLU Activation 2"]
+    R2 --> FC3["Fully Connected Layer 3<br>(2 units)"]
+
+    subgraph FC1["Fully Connected Layer 1"]
+        fc1[("Linear: hidden_dim units")]
+        fc1 --> fc1_out[("Output")]
+    end
+
+    subgraph R1["ReLU Activation 1"]
+        r1[("ReLU")]
+        r1 --> r1_out[("Output")]
+    end
+
+    subgraph FC2["Fully Connected Layer 2"]
+        fc2[("Linear: hidden_dim units")]
+        fc2 --> fc2_out[("Output")]
+    end
+
+    subgraph R2["ReLU Activation 2"]
+        r2[("ReLU")]
+        r2 --> r2_out[("Output")]
+    end
+
+    subgraph FC3["Fully Connected Layer 3"]
+        fc3[("Linear: 2 units")]
+        fc3 --> fc3_out[("Output")]
+    end
+```
+
+## NNet Classification Process
+
+### NNet Network Initialization Subflowchart
+
+```mermaid
+graph TD
+    A["Input Layer<br>(input_size)"] --> LSTM["LSTM Layer<br>(hidden_dim units, num_layers layers)"]
+    LSTM --> DO["Dropout Layer<br>(dropout)"]
+    DO --> FC["Fully Connected Layer<br>(2 units)"]
+
+    subgraph LSTM["LSTM Layer"]
+        lstm[("LSTM: hidden_dim units, num_layers layers")]
+        lstm --> lstm_out[("Output")]
+    end
+
+    subgraph DO["Dropout Layer"]
+        do[("Dropout: dropout")]
+        do --> do_out[("Output")]
+    end
+
+    subgraph FC["Fully Connected Layer"]
+        fc[("Linear: 2 units")]
+        fc --> fc_out[("Output")]
+    end
+```
+
+## DenseNet Classification Process
+
+### DenseNet Network Initialization Subflowchart
+
+```mermaid
+graph TD
+    A["Input Layer<br>(input_size)"] --> FC1["Fully Connected Layer 1<br>(hs1 units)"]
+    FC1 --> Tanh1["Tanh Activation 1"]
+    Tanh1 --> FC2["Fully Connected Layer 2<br>(hs2 units)"]
+    FC2 --> Tanh2["Tanh Activation 2"]
+    Tanh2 --> FC3["Fully Connected Layer 3<br>(2 units)"]
+
+    subgraph FC1["Fully Connected Layer 1"]
+        fc1[("Linear: hs1 units")]
+        fc1 --> fc1_out[("Output")]
+    end
+
+    subgraph Tanh1["Tanh Activation 1"]
+        tanh1[("Tanh")]
+        tanh1 --> tanh1_out[("Output")]
+    end
+
+    subgraph FC2["Fully Connected Layer 2"]
+        fc2[("Linear: hs2 units")]
+        fc2 --> fc2_out[("Output")]
+    end
+
+    subgraph Tanh2["Tanh Activation 2"]
+        tanh2[("Tanh")]
+        tanh2 --> tanh2_out[("Output")]
+    end
+
+    subgraph FC3["Fully Connected Layer 3"]
+        fc3[("Linear: 2 units")]
+        fc3 --> fc3_out[("Output")]
+    end
 ```
