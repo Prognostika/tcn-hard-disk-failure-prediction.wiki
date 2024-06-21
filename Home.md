@@ -1,4 +1,4 @@
-# Welcome to the tcn-hard-disk-failure-prediction wiki!
+# Welcome to the tcn-hard-disk-failure-prediction wiki
 
 - Last Modified: 2024-05-17
 - Author: Phill Weston
@@ -9,7 +9,11 @@ This wiki serves as a comprehensive guide to understanding hard disk failure pre
 
 ## Table of Contents
 
-- [SMART_Metrics_Selection](./SMART_Metrics_Selection.md)
+- [Architecture](./Architecture.md)
+- [Introduction](./Introduction.md)
+- [Adjustable_Parameters](./Adjustable_Parameters.md)
+- [Data_Understanding](./Data_Understanding.md)
+- [Full_SMART_Metrics](./Full_SMART_Metrics.md)
 - [Code_Process](./Code_Process.md)
 - [Enhancement](./Enhancement.md)
 - [FAQ](./FAQ.md)
